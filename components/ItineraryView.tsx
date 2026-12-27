@@ -53,6 +53,7 @@ const money = (n: number, c: string) =>
 export default function ItineraryView({ trip }: { trip: Trip }) {
   const p = trip.itinerary;
   const [copied, setCopied] = useState(false);
+  const [coverOk, setCoverOk] = useState(Boolean(trip.coverDataUrl));
 
   const handleCopy = async () => {
     const lines = [
@@ -95,20 +96,21 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
     <article className="animate-fade-up space-y-6">
       {/* Hero Banner */}
       <div className="glass-panel overflow-hidden rounded-[2rem]">
-        {trip.coverDataUrl ? (
+        {trip.coverDataUrl && coverOk ? (
           <div className="relative h-64 w-full sm:h-72">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={trip.coverDataUrl}
               alt={trip.place}
-              className="h-full w-full object-cover"
+              onError={() => setCoverOk(false)}
+              className="h-full w-full bg-slate-800 object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#070a14] via-[#070a14]/45 to-transparent" />
             <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-2">
               {confidencePct != null && (
                 <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-emerald-200">
                   <Sparkles className="h-3.5 w-3.5 text-marigold" />
-                  {confidencePct}% match
+                  {confidencePct}% match{confidencePct < 60 ? " · low confidence, please verify" : ""}
                 </span>
               )}
               <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-mist/90">
@@ -127,7 +129,7 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
             </div>
           </div>
         ) : (
-          <div className="relative p-6 pb-2 sm:p-8 sm:pb-4">
+          <div className="relative bg-gradient-to-br from-sky-900 via-indigo-950 to-teal-950 p-6 pb-6 sm:p-8 sm:pb-8">
             <div className="flex flex-wrap items-center gap-2">
               <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider text-marigold">
                 <MapPin className="h-3.5 w-3.5" />
@@ -136,7 +138,7 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
               {confidencePct != null && (
                 <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-emerald-200">
                   <Sparkles className="h-3.5 w-3.5 text-marigold" />
-                  {confidencePct}% match
+                  {confidencePct}% match{confidencePct < 60 ? " · low confidence, please verify" : ""}
                 </span>
               )}
               <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-mist/85">
@@ -157,13 +159,13 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
 
           {trip.clues.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-semibold text-mist/50">
+              <span className="mr-1 text-xs font-semibold text-mist/90">
                 Identified via:
               </span>
               {trip.clues.map((clue, i) => (
                 <span
                   key={i}
-                  className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 text-xs text-mist/75"
+                  className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 text-xs text-mist/90"
                 >
                   {clue}
                 </span>
@@ -245,7 +247,7 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
           <p className="mt-2 text-base font-semibold leading-snug text-white">
             {p.bestTime}
           </p>
-          <p className="mt-2 text-xs text-mist/55">
+          <p className="mt-2 text-xs text-mist/80">
             Starting from <span className="font-semibold text-mist/85">{trip.startCity}</span> · {trip.days}-day route
           </p>
         </div>
@@ -280,7 +282,7 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
           <h3 className="font-display text-2xl text-white sm:text-3xl">
             Day-wise plan
           </h3>
-          <span className="glass-pill rounded-full px-3 py-1 text-xs font-semibold text-mist/70">
+          <span className="glass-pill rounded-full px-3 py-1 text-xs font-semibold text-mist/90">
             {p.days.length} {p.days.length === 1 ? "day" : "days"}
           </span>
         </div>
@@ -319,7 +321,7 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
                           {s.what}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm leading-relaxed text-mist/70">
+                      <p className="mt-1 text-sm leading-relaxed text-mist/90">
                         {s.why}
                       </p>
                     </div>
@@ -344,7 +346,7 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
                   <span className="font-semibold text-white">{n.name}</span>
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emeraldGlass/80" />
                 </div>
-                <p className="mt-1 text-sm leading-relaxed text-mist/68">
+                <p className="mt-1 text-sm leading-relaxed text-mist/85">
                   {n.note}
                 </p>
               </div>
@@ -379,7 +381,7 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
       {/* Sources checked */}
       {trip.sources.length > 0 && (
         <section className="glass-card rounded-2xl p-4 sm:p-5">
-          <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-mist/55">
+          <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-mist/80">
             <Globe className="h-3.5 w-3.5" />
             Sources checked
           </h3>

@@ -18,6 +18,9 @@ import {
   AlertCircle,
   Calendar,
   Navigation,
+  ArrowRight,
+  Search,
+  Bookmark,
 } from "lucide-react";
 import ItineraryView, { type Trip } from "@/components/ItineraryView";
 
@@ -25,7 +28,7 @@ type Identification = {
   place: string;
   region: string;
   country: string;
-  confidence: number;
+  confidence: number | null;
   clues: string[];
   alternatives: { place: string; region: string; why: string }[];
 };
@@ -50,7 +53,10 @@ const QUICK_REGIONS = [
 const QUICK_CITIES = ["Cuttack", "Bhubaneswar", "Kolkata", "Mumbai", "Delhi"];
 
 export default function Home() {
-  const [tab, setTab] = useState<"make" | "trips">("make");
+  const [tab, setTab] = useState<"make" | "trips" | "saved">("make");
+  const [savedQuery, setSavedQuery] = useState("");
+  const [savedPlaces, setSavedPlaces] = useState<{name:string;region:string|null;place_type:string|null;reel_count:number}[]>([]);
+  const [savedLoading, setSavedLoading] = useState(false);
   const [url, setUrl] = useState("");
   const [hint, setHint] = useState("");
   const [days, setDays] = useState(2);
@@ -81,6 +87,19 @@ export default function Home() {
       /* ignore */
     }
   }, []);
+
+  useEffect(() => {
+    if (tab !== "saved") return;
+    setSavedLoading(true);
+    const t = setTimeout(() => {
+      fetch(`/api/places?q=${encodeURIComponent(savedQuery)}`)
+        .then((r) => r.json())
+        .then((d) => setSavedPlaces(d.places ?? []))
+        .catch(() => setSavedPlaces([]))
+        .finally(() => setSavedLoading(false));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [tab, savedQuery]);
 
   const saveTrip = (trip: Trip) => {
     const next = [trip, ...trips];
@@ -249,11 +268,11 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Identification failed.");
       const id: Identification = data.identification;
-      if (!id.place || id.confidence < 0.2) {
+      if (!id.place || (id.confidence ?? 0) < 0.2) {
         setError(
           "Couldn't identify that place confidently. Add a hint or a clearer screenshot.",
         );
-      } else if (id.confidence < 0.55) {
+      } else if (id.confidence < 0.6) {
         setConfirm({ id, coverDataUrl: data.coverDataUrl });
       } else {
         await buildItinerary(id.place, id.region, id, data.coverDataUrl);
@@ -281,7 +300,7 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-32 pt-6 sm:px-6 sm:pt-10">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-40 pt-6 sm:px-6 sm:pt-10">
       {/* Top floating brand bar */}
       <div className="no-print mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -290,9 +309,9 @@ export default function Home() {
           </span>
           <div>
             <p className="text-sm font-extrabold tracking-tight text-white">
-              Reel <span className="text-marigold">→</span> Itinerary
+              Reel <ArrowRight className="inline h-3.5 w-3.5 align-[-2px] text-marigold" aria-hidden="true" /> Itinerary
             </p>
-            <p className="text-[11px] font-medium text-mist/50">
+            <p className="text-[11px] font-medium text-mist/90">
               AI Vision Travel Planner
             </p>
           </div>
@@ -314,19 +333,19 @@ export default function Home() {
             />
 
             <div className="relative">
-              <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-marigold">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/50 bg-sky-950/90 px-3 py-1 text-xs font-semibold text-sky-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 Free AI Travel Planner · No login required
               </span>
 
               <h1 className="font-display mt-4 max-w-xl text-4xl leading-[1.12] tracking-tight text-white sm:text-5xl">
                 That saved reel?{" "}
-                <span className="bg-gradient-to-r from-sky-300 via-indigo-200 to-teal-200 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-sky-200 via-cyan-100 to-teal-100 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(2,6,23,0.9)]">
                   Let&apos;s make it a real trip.
                 </span>
               </h1>
 
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-mist/75 sm:text-[15px]">
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-mist/90 sm:text-[15px]">
                 Paste an Instagram reel, YouTube video, or photo link — or drop
                 a screenshot. I&apos;ll identify the exact spot and craft a
                 grounded day-wise plan with budget and Maps links.
@@ -378,7 +397,7 @@ export default function Home() {
                   <button
                     aria-label="Clear link"
                     onClick={() => setUrl("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-mist/45 hover:bg-white/10 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-mist/90 hover:bg-white/10 hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -387,7 +406,7 @@ export default function Home() {
             </div>
 
             {/* Divider */}
-            <div className="my-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-mist/40">
+            <div className="my-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-mist/85">
               <span className="h-px flex-1 bg-gradient-to-r from-transparent via-white/15 to-white/15" />
               or drop a screenshot
               <span className="h-px flex-1 bg-gradient-to-l from-transparent via-white/15 to-white/15" />
@@ -452,7 +471,7 @@ export default function Home() {
                 <span className="mt-3 text-sm font-semibold text-white">
                   Tap or drag a reel screenshot here
                 </span>
-                <span className="mt-1 text-xs text-mist/50">
+                <span className="mt-1 text-xs text-mist/90">
                   JPG, PNG, or WebP · Auto-compressed · Works for private reels
                 </span>
               </button>
@@ -466,7 +485,7 @@ export default function Home() {
               >
                 <MapPin className="h-4 w-4 text-emeraldGlass" />
                 Hint{" "}
-                <span className="text-xs font-normal text-mist/45">
+                <span className="text-xs font-normal text-mist/90">
                   (optional — helps narrow it down)
                 </span>
               </label>
@@ -482,7 +501,7 @@ export default function Home() {
             {/* Trip length & Start city */}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="glass-card rounded-2xl p-3.5">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mist/60">
+                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mist/85">
                   <Calendar className="h-3.5 w-3.5 text-cyanGlass" />
                   Trip length
                 </span>
@@ -498,7 +517,7 @@ export default function Home() {
                     <span className="text-xl font-extrabold text-white">
                       {days}
                     </span>
-                    <span className="ml-1.5 text-xs font-semibold text-mist/60">
+                    <span className="ml-1.5 text-xs font-semibold text-mist/85">
                       {days === 1 ? "day" : "days"}
                     </span>
                   </div>
@@ -515,7 +534,7 @@ export default function Home() {
               <div className="glass-card rounded-2xl p-3.5">
                 <label
                   htmlFor="start"
-                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mist/60"
+                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mist/85"
                 >
                   <Navigation className="h-3.5 w-3.5 text-marigold" />
                   Starting from
@@ -535,7 +554,7 @@ export default function Home() {
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
                         startCity === city
                           ? "bg-sky-400/25 text-sky-200"
-                          : "bg-white/[0.06] text-mist/50 hover:text-white"
+                          : "bg-white/[0.06] text-mist/90 hover:text-white"
                       }`}
                     >
                       {city}
@@ -592,7 +611,7 @@ export default function Home() {
                           ? "text-emeraldGlass"
                           : active
                             ? "font-semibold text-white"
-                            : "text-mist/35"
+                            : "text-mist/85"
                       }`}
                     >
                       {done ? (
@@ -614,11 +633,20 @@ export default function Home() {
           {confirm && (
             <section className="glass-panel animate-fade-up rounded-[2rem] p-5 sm:p-6">
               <h2 className="font-display text-2xl text-white">
-                Is this the place?
+                Not fully sure — is this the place?
               </h2>
-              <p className="mt-1 text-sm text-mist/65">
-                I have a strong hunch, pick the right spot to generate your
-                plan:
+              <div role="alert" className="mt-3 flex items-start gap-2.5 rounded-2xl border border-amber-300/50 bg-amber-950/80 px-4 py-3 text-sm text-amber-100">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                <span>
+                  Low confidence ({Math.round((confirm.id.confidence ?? 0) * 100)}%).
+                  The link didn&apos;t reveal a clear location tag, so this is
+                  only a guess. Pick the correct spot below, or go back and add
+                  a hint (e.g. &quot;waterfall near Keonjhar, Odisha&quot;) or
+                  upload a clearer screenshot for a better match.
+                </span>
+              </div>
+              <p className="mt-3 text-sm text-mist/85">
+                Top guesses — tap the right one to generate your plan:
               </p>
               {confirm.coverDataUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -638,11 +666,11 @@ export default function Home() {
                     <span className="font-bold text-white">
                       {confirm.id.place}
                     </span>
-                    <span className="rounded-full bg-sky-400/20 px-2.5 py-0.5 text-xs font-bold text-sky-200">
-                      {Math.round(confirm.id.confidence * 100)}% sure
+                    <span className="rounded-full bg-amber-400/25 px-2.5 py-0.5 text-xs font-bold text-amber-200">
+                      only {Math.round((confirm.id.confidence ?? 0) * 100)}% — low confidence
                     </span>
                   </div>
-                  <span className="mt-1 block text-xs text-mist/75">
+                  <span className="mt-1 block text-xs text-mist/90">
                     {confirm.id.region}
                     {confirm.id.clues.length
                       ? ` · ${confirm.id.clues.join(", ")}`
@@ -659,13 +687,97 @@ export default function Home() {
                     <span className="block font-semibold text-white">
                       {a.place}
                     </span>
-                    <span className="mt-0.5 block text-xs text-mist/60">
+                    <span className="mt-0.5 block text-xs text-mist/85">
                       {a.region} · {a.why}
                     </span>
                   </button>
                 ))}
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    setConfirm(null);
+                    setError(
+                      "No problem — add a hint above (place/region you remember) or upload a screenshot, then try again. Or browse Saved places below.",
+                    );
+                    document.getElementById("hint")?.focus();
+                  }}
+                  className="glass-pill w-full rounded-2xl px-4 py-3 text-left text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  None of these — add a hint / screenshot instead
+                </button>
               </div>
             </section>
+          )}
+        </div>
+      )}
+
+      {/* SAVED PLACES TAB */}
+      {tab === "saved" && (
+        <div className="animate-fade-up space-y-5">
+          <div className="glass-panel rounded-[2rem] p-6">
+            <h1 className="font-display text-3xl text-white sm:text-4xl">Saved places</h1>
+            <p className="mt-1.5 text-sm text-mist/85">
+              Browse places from the saved-reels knowledge base and start a
+              trip directly — handy when identification is unsure.
+            </p>
+            <div className="relative mt-4">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sky-300" />
+              <input
+                value={savedQuery}
+                onChange={(e) => setSavedQuery(e.target.value)}
+                placeholder="Search place, region, waterfall, café…"
+                aria-label="Search saved places"
+                className="glass-input w-full rounded-2xl py-3 pl-10 pr-4 text-sm"
+              />
+            </div>
+          </div>
+          {savedLoading ? (
+            <p className="flex items-center gap-2 px-1 text-sm text-mist/85">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading places…
+            </p>
+          ) : savedPlaces.length === 0 ? (
+            <p className="glass-card rounded-3xl px-5 py-8 text-center text-sm text-mist/85">
+              No saved places match that search. Try a region like Odisha or Kerala.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {savedPlaces.map((pl) => (
+                <div key={pl.name} className="glass-card flex items-center gap-4 rounded-3xl p-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-400/20 text-sky-300">
+                    <MapPin className="h-6 w-6" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="font-display block truncate text-lg text-white">{pl.name}</span>
+                    <span className="block text-xs font-medium text-sky-200">
+                      {[pl.region, pl.place_type].filter(Boolean).join(" · ") || "Saved place"}
+                      {pl.reel_count ? ` · ${pl.reel_count} saved reel${pl.reel_count === 1 ? "" : "s"}` : ""}
+                    </span>
+                  </span>
+                  <button
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true); setError("");
+                      try {
+                        await buildItinerary(pl.name, pl.region ?? "", {
+                          place: pl.name, region: pl.region ?? "", country: "India",
+                          confidence: null, clues: ["Picked from saved places"], alternatives: [],
+                        }, null);
+                      } catch (e) {
+                        setError(e instanceof Error ? e.message : "Something went wrong.");
+                      } finally { setBusy(false); }
+                    }}
+                    className="shrink-0 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-400 px-3.5 py-2 text-xs font-bold text-[#060d1f] disabled:opacity-60"
+                  >
+                    {busy ? "Building…" : "Make trip"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          {error && tab === "saved" && (
+            <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-coral/35 bg-coral/15 px-4 py-3 text-sm text-rose-100">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-coral" /><span>{error}</span>
+            </div>
           )}
         </div>
       )}
@@ -699,7 +811,7 @@ export default function Home() {
                 <h1 className="font-display text-3xl text-white sm:text-4xl">
                   My trips
                 </h1>
-                <p className="mt-1.5 text-sm text-mist/65">
+                <p className="mt-1.5 text-sm text-mist/85">
                   {trips.length === 0
                     ? "Your generated itineraries will be saved right here in your browser."
                     : `${trips.length} saved ${trips.length === 1 ? "itinerary" : "itineraries"} ready to explore.`}
@@ -714,7 +826,7 @@ export default function Home() {
                   <h2 className="font-display mt-4 text-2xl text-white">
                     No itineraries yet
                   </h2>
-                  <p className="mt-2 max-w-sm text-sm text-mist/60">
+                  <p className="mt-2 max-w-sm text-sm text-mist/85">
                     Paste your first Instagram reel or drop a travel photo to
                     generate a personalized route.
                   </p>
@@ -754,11 +866,11 @@ export default function Home() {
                           {t.region || t.country} · {t.days}{" "}
                           {t.days === 1 ? "day" : "days"} from {t.startCity}
                         </span>
-                        <span className="mt-1 block truncate text-xs text-mist/60">
+                        <span className="mt-1 block truncate text-xs text-mist/85">
                           {t.itinerary.summary}
                         </span>
                       </span>
-                      <ChevronRight className="h-5 w-5 shrink-0 text-mist/35 transition group-hover:translate-x-0.5 group-hover:text-marigold" />
+                      <ChevronRight className="h-5 w-5 shrink-0 text-mist/85 transition group-hover:translate-x-0.5 group-hover:text-marigold" />
                     </button>
                   ))}
                 </div>
@@ -769,7 +881,7 @@ export default function Home() {
       )}
 
       {/* Public privacy footer */}
-      <footer className="no-print mt-10 text-center text-[11px] text-mist/40">
+      <footer className="no-print mt-10 text-center text-[11px] text-mist/85">
         No account required · Trips save privately in your browser · AI
         estimates should be verified before booking
       </footer>
@@ -779,10 +891,11 @@ export default function Home() {
         aria-label="Main"
         className="no-print fixed inset-x-0 bottom-4 z-40 px-4 pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="glass-nav mx-auto grid max-w-xs grid-cols-2 gap-1 rounded-full p-1.5">
+        <div className="glass-nav mx-auto grid max-w-md grid-cols-3 gap-1 rounded-full p-1.5">
           {(
             [
               ["make", "Make", Sparkles],
+              ["saved", "Saved", Bookmark],
               ["trips", "My trips", Compass],
             ] as const
           ).map(([key, label, Icon]) => {
@@ -798,7 +911,7 @@ export default function Home() {
                 className={`relative flex items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-bold transition ${
                   active
                     ? "bg-gradient-to-r from-sky-400 to-indigo-400 text-[#060d1f] shadow-glass-glow"
-                    : "text-mist/65 hover:bg-white/[0.06] hover:text-white"
+                    : "text-mist/85 hover:bg-white/[0.06] hover:text-white"
                 }`}
               >
                 <Icon className="h-4 w-4" />

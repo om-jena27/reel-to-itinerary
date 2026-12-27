@@ -8,6 +8,7 @@ export function identifyPrompt(args: {
 }): string {
   return [
     "Identify the travel place shown/described. Be specific: name the actual waterfall, temple, café, viewpoint, beach, valley or town, not just the state.",
+    "CONFIDENCE HONESTY: confidence must reflect real evidence. If there is no location tag, no place name in the caption/hashtags/hint, and the image shows generic scenery (river gorge, hills, balcony, building, sky) without a readable signboard or famous landmark, confidence MUST be 0.45 or lower — never present a guess as a strong match. Do not default to a famous hill town (e.g. Gangtok, Manali) just because the scene is hilly. Always give up to 3 plausible alternatives with honest reasons, and list in clues only evidence actually visible/stated (say 'no location tag in caption' when that is the case).",
     args.textClues.length ? `Text clues from the link: ${args.textClues.join(" | ")}` : "",
     args.hint ? `User hint: ${args.hint}` : "",
     args.exactNote ?? "",

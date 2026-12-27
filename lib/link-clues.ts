@@ -160,7 +160,14 @@ export async function fetchLinkClues(rawUrl: string): Promise<LinkClues> {
       const m =
         html.match(new RegExp(`property="og:${prop}"[^>]*content="([^"]*)"`)) ??
         html.match(new RegExp(`content="([^"]*)"[^>]*property="og:${prop}"`));
-      return m?.[1]?.replace(/&amp;/g, "&").replace(/&quot;/g, '"') ?? null;
+      return (
+        m?.[1]
+          ?.replace(/&amp;/g, "&")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;|&apos;/g, "'")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">") ?? null
+      );
     };
     const clues: string[] = [];
     const title = og("title");
@@ -169,7 +176,20 @@ export async function fetchLinkClues(rawUrl: string): Promise<LinkClues> {
     if (desc) clues.push(desc.slice(0, 400));
     const creator = og("url")?.match(/instagram\.com\/([^/]+)\/(reel|p)\//)?.[1];
     if (creator) clues.push(`Instagram creator: @${creator}`);
-    const imageUrl = og("image");
+    const hashtags = Array.from(
+      new Set((desc ?? "").match(/#[\p{L}\p{N}_]+/gu) ?? []),
+    ).slice(0, 20);
+    if (hashtags.length) clues.push(`Hashtags: ${hashtags.join(" ")}`);
+    if (!desc && !title) {
+      const metaDesc = html.match(
+        /<meta[^>]+name="description"[^>]+content="([^"]*)"/i,
+      )?.[1];
+      if (metaDesc) clues.push(metaDesc.replace(/&amp;/g, "&").slice(0, 400));
+    }
+    const imageUrl =
+      og("image") ??
+      html.match(/<meta[^>]+name="twitter:image"[^>]+content="([^"]*)"/i)?.[1]?.replace(/&amp;/g, "&") ??
+      null;
     const img = imageUrl ? await fetchImageBase64(imageUrl) : null;
     if (!img && clues.length === 0) {
       return {

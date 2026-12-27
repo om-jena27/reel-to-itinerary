@@ -105,6 +105,40 @@ export async function POST(req: Request) {
       imageMime: mime,
     });
 
+    // Honesty guard: without an exact saved-reel match, a user hint, or a
+    // candidate place/region actually named in the text clues, a link/photo
+    // guess must never be presented as confident (e.g. a caption with no
+    // location tag). Cap it so the UI shows the low-confidence picker.
+    const clueText = textClues.join(" ").toLowerCase();
+    const namedInClues = candidates.some(
+      (c) =>
+        clueText.includes(c.name.toLowerCase()) ||
+        (c.region && clueText.includes(c.region.toLowerCase())),
+    );
+    if (!exact && !hint && !namedInClues && identification.confidence > 0.55) {
+      identification.confidence = 0.55;
+      identification.clues = [
+        ...(identification.clues ?? []),
+        "no location tag or place name found in the link — please verify",
+      ];
+    }
+    // Always offer alternatives to pick from when unsure.
+    if (!Array.isArray(identification.alternatives)) identification.alternatives = [];
+    if (identification.confidence < 0.6 && identification.alternatives.length < 3) {
+      for (const c of candidates) {
+        if (identification.alternatives.length >= 3) break;
+        if (c.name.toLowerCase() === (identification.place ?? "").toLowerCase()) continue;
+        if (identification.alternatives.some((x) => x.place === c.name)) continue;
+        identification.alternatives.push({
+          place: c.name,
+          region: c.region ?? "",
+          why: c.place_type
+            ? `similar ${c.place_type} in saved reels`
+            : "similar place in saved reels",
+        });
+      }
+    }
+
     return NextResponse.json({
       identification,
       coverDataUrl: img ? `data:${mime};base64,${img}` : null,
