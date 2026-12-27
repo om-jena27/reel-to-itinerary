@@ -21,8 +21,8 @@
       "#reelsinstagram",
       "#explorepage"
     ],
-    "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Odisha; associated in saved reels with: odisha, bhubaneswar, waterfall, showcases, beach, just",
+    "place_type": "village/town",
+    "identifying_clues": "village/town setting; in Odisha; associated in saved reels with: odisha, bhubaneswar, waterfall, showcases, beach, just",
     "confidence": "high"
   },
   {
@@ -99,8 +99,8 @@
       "#bali",
       "#travelcontentcreator"
     ],
-    "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Bali / Indonesia; associated in saved reels with: here, beaches, took, volcanoes, indonesia, waterfall",
+    "place_type": null,
+    "identifying_clues": "saved place; in Bali / Indonesia; associated in saved reels with: here, beaches, took, volcanoes, indonesia, waterfall",
     "confidence": "high"
   },
   {
@@ -125,8 +125,8 @@
       "#exploremore",
       "#incredibleindia"
     ],
-    "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Kerala; associated in saved reels with: kerala, cinematic, why, stays, munnar, toh",
+    "place_type": null,
+    "identifying_clues": "saved place; in Kerala; associated in saved reels with: kerala, cinematic, why, stays, munnar, toh",
     "confidence": "high"
   },
   {
@@ -151,8 +151,8 @@
       "#tourism",
       "#viral"
     ],
-    "place_type": "river/gorge",
-    "identifying_clues": "river/gorge setting; in West Bengal; associated in saved reels with: kolkata, nighttime, montage, odisha, resort, bhubaneswar",
+    "place_type": "village/town",
+    "identifying_clues": "village/town setting; in West Bengal; associated in saved reels with: kolkata, nighttime, montage, odisha, resort, bhubaneswar",
     "confidence": "high"
   },
   {
@@ -281,8 +281,8 @@
       "#dosti",
       "#explorepage"
     ],
-    "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Meghalaya; associated in saved reels with: meghalaya, creator, undoubtedly, most, states, northeast",
+    "place_type": null,
+    "identifying_clues": "saved place; in Meghalaya; associated in saved reels with: meghalaya, creator, undoubtedly, most, states, northeast",
     "confidence": "high"
   },
   {
@@ -307,8 +307,8 @@
       "#travel",
       "#kerala"
     ],
-    "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Kerala; associated in saved reels with: munnar, kerala, most, beauty, waterfall, attukad",
+    "place_type": "village/town",
+    "identifying_clues": "village/town setting; in Kerala; associated in saved reels with: munnar, kerala, most, beauty, waterfall, attukad",
     "confidence": "medium"
   },
   {
@@ -359,8 +359,8 @@
       "#waterfall",
       "#bargarh"
     ],
-    "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Odisha; associated in saved reels with: waterfall, bargarh, odisha, monsoon, junani, belpati",
+    "place_type": null,
+    "identifying_clues": "saved place; in Odisha; associated in saved reels with: waterfall, bargarh, odisha, monsoon, junani, belpati",
     "confidence": "medium"
   },
   {
@@ -411,8 +411,8 @@
       "#odishatourism🌴",
       "#trendingreels"
     ],
-    "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Odisha; associated in saved reels with: gajapati, odisha, district, waterfall, worth, mai",
+    "place_type": null,
+    "identifying_clues": "saved place; in Odisha; associated in saved reels with: gajapati, odisha, district, waterfall, worth, mai",
     "confidence": "high"
   },
   {
@@ -437,8 +437,8 @@
       "#reels",
       "#rescue"
     ],
-    "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Himachal Pradesh; associated in saved reels with: feel, lucky, have, visited, such, hold",
+    "place_type": null,
+    "identifying_clues": "saved place; in Himachal Pradesh; associated in saved reels with: feel, lucky, have, visited, such, hold",
     "confidence": "high"
   },
   {
@@ -541,8 +541,8 @@
       "#explore",
       "#travelling"
     ],
-    "place_type": "café",
-    "identifying_clues": "café setting; in Tamil Nadu; associated in saved reels with: kodaikanal, kodai, see, sides, town, stays",
+    "place_type": "village/town",
+    "identifying_clues": "village/town setting; in Tamil Nadu; associated in saved reels with: kodaikanal, kodai, see, sides, town, stays",
     "confidence": "high"
   },
   {
@@ -567,8 +567,8 @@
       "#reelitfeelit",
       "#viralvideos"
     ],
-    "place_type": "café",
-    "identifying_clues": "café setting; in Himachal Pradesh; associated in saved reels with: manali, himalayan, valley, havana, sissu, most",
+    "place_type": "village/town",
+    "identifying_clues": "village/town setting; in Himachal Pradesh; associated in saved reels with: manali, himalayan, valley, havana, sissu, most",
     "confidence": "medium"
   },
   {
@@ -619,8 +619,8 @@
       "#indianrailways",
       "#reelitfeelit"
     ],
-    "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Maharashtra; associated in saved reels with: waterfall, more, transition, monsoon, friends, later",
+    "place_type": "viewpoint/peak",
+    "identifying_clues": "viewpoint/peak setting; in Maharashtra; associated in saved reels with: waterfall, more, transition, monsoon, friends, later",
     "confidence": "high"
   },
   {
@@ -2546,8 +2546,8 @@
       "#explore",
       "#trending"
     ],
-    "place_type": "café",
-    "identifying_clues": "café setting; in Odisha; associated in saved reels with: daringbadi, hiii, located, amidst, echoing, valleys",
+    "place_type": "village/town",
+    "identifying_clues": "village/town setting; in Odisha; associated in saved reels with: daringbadi, hiii, located, amidst, echoing, valleys",
     "confidence": "high"
   },
   {

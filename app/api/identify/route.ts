@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { fetchLinkClues } from "@/lib/link-clues";
 import { geminiJson } from "@/lib/gemini";
 import { identifyPrompt } from "@/lib/prompts";
-import { candidateList, exactReelMatch, retrieveCandidates } from "@/lib/places";
+import {
+  DATASET_PLACES,
+  candidateList,
+  exactReelMatch,
+  retrieveCandidates,
+} from "@/lib/places";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
@@ -122,19 +127,31 @@ export async function POST(req: Request) {
         "no location tag or place name found in the link — please verify",
       ];
     }
-    // Always offer alternatives to pick from when unsure.
+    // Always offer alternatives to pick from when unsure — including the
+    // refusal path (empty place / confidence < 0.2), so the UI can show
+    // tappable candidates instead of a dead-end warning.
     if (!Array.isArray(identification.alternatives)) identification.alternatives = [];
+    if (typeof identification.confidence !== "number") identification.confidence = 0;
     if (identification.confidence < 0.6 && identification.alternatives.length < 3) {
-      for (const c of candidates) {
+      // Retrieval candidates first; if clues matched nothing, fall back to
+      // the most-saved places, clearly labelled as popular picks.
+      const pool =
+        candidates.length > 0
+          ? candidates
+          : [...DATASET_PLACES].sort((a, b) => b.reel_count - a.reel_count);
+      for (const c of pool) {
         if (identification.alternatives.length >= 3) break;
         if (c.name.toLowerCase() === (identification.place ?? "").toLowerCase()) continue;
         if (identification.alternatives.some((x) => x.place === c.name)) continue;
         identification.alternatives.push({
           place: c.name,
           region: c.region ?? "",
-          why: c.place_type
-            ? `similar ${c.place_type} in saved reels`
-            : "similar place in saved reels",
+          why:
+            candidates.length > 0
+              ? c.place_type
+                ? `similar ${c.place_type} in saved reels`
+                : "similar place in saved reels"
+              : "popular saved place — pick if this looks right",
         });
       }
     }

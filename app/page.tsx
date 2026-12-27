@@ -269,9 +269,47 @@ export default function Home() {
       if (!res.ok) throw new Error(data.error ?? "Identification failed.");
       const id: Identification = data.identification;
       if (!id.place || (id.confidence ?? 0) < 0.2) {
+        // Refusal path: never guess, but still offer candidate places to
+        // pick from (API alternatives first, then saved-places search).
+        let alternatives = id.alternatives ?? [];
+        if (alternatives.length < 3) {
+          try {
+            const pr = await fetch(
+              `/api/places?q=${encodeURIComponent(hint.trim())}`,
+            );
+            const pd = await pr.json();
+            const extra = (pd.places ?? [])
+              .filter(
+                (pl: { name: string }) =>
+                  pl.name !== id.place &&
+                  !alternatives.some((a) => a.place === pl.name),
+              )
+              .slice(0, 5 - alternatives.length)
+              .map(
+                (pl: {
+                  name: string;
+                  region: string | null;
+                  place_type: string | null;
+                }) => ({
+                  place: pl.name,
+                  region: pl.region ?? "",
+                  why: pl.place_type
+                    ? `saved ${pl.place_type} — pick if this looks right`
+                    : "popular saved place — pick if this looks right",
+                }),
+              );
+            alternatives = [...alternatives, ...extra];
+          } catch {
+            /* candidates are best-effort */
+          }
+        }
         setError(
-          "Couldn't identify that place confidently. Add a hint or a clearer screenshot.",
+          "⚠ Couldn't identify that place confidently. Try adding a hint like the city or state, or upload a screenshot of the reel — or pick a candidate below.",
         );
+        setConfirm({
+          id: { ...id, alternatives },
+          coverDataUrl: data.coverDataUrl,
+        });
       } else if ((id.confidence ?? 0) < 0.6) {
         setConfirm({ id, coverDataUrl: data.coverDataUrl });
       } else {
@@ -300,7 +338,7 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-40 pt-6 sm:px-6 sm:pt-10">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:pt-10">
       {/* Top floating brand bar */}
       <div className="no-print mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -309,7 +347,7 @@ export default function Home() {
           </span>
           <div>
             <p className="text-sm font-extrabold tracking-tight text-white">
-              Reel <ArrowRight className="inline h-3.5 w-3.5 align-[-2px] text-marigold" aria-hidden="true" /> Itinerary
+              Reel <ArrowRight className="inline h-4 w-4 align-[-2px] text-amber-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" strokeWidth={3} aria-hidden="true" /> Itinerary
             </p>
             <p className="text-[11px] font-medium text-mist/90">
               AI Vision Travel Planner
@@ -657,6 +695,7 @@ export default function Home() {
                 />
               )}
               <div className="mt-4 space-y-2.5">
+                {confirm.id.place && (
                 <button
                   disabled={busy}
                   onClick={() => pick(confirm.id.place, confirm.id.region)}
@@ -677,6 +716,7 @@ export default function Home() {
                       : ""}
                   </span>
                 </button>
+                )}
                 {confirm.id.alternatives.map((a) => (
                   <button
                     key={a.place}

@@ -43,7 +43,20 @@ export async function GET(req: Request) {
     .slice(0, 120);
   const tokens = q.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
 
-  const places: SavedPlace[] = DATASET_PLACES.map((p) => {
+  // Region search: when the query is exactly a region name (e.g. "odisha",
+  // "himachal pradesh"), only return places in that region — a place whose
+  // hashtags merely mention the region (e.g. Kolkata tagged #odisha) must
+  // not leak into region results.
+  const matchedRegion = DATASET_PLACES.map((p) => p.region).find(
+    (r) => r && r.toLowerCase() === q,
+  );
+  const pool = matchedRegion
+    ? DATASET_PLACES.filter(
+        (p) => p.region?.toLowerCase() === matchedRegion.toLowerCase(),
+      )
+    : DATASET_PLACES;
+
+  const places: SavedPlace[] = pool.map((p) => {
     if (!tokens.length) return { p, score: p.reel_count };
     const hay = `${p.name} ${p.region ?? ""} ${p.place_type ?? ""} ${p.location_tag ?? ""} ${p.keywords_hashtags.join(" ")}`.toLowerCase();
     let score = 0;
