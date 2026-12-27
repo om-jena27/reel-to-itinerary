@@ -272,7 +272,7 @@ export default function Home() {
         setError(
           "Couldn't identify that place confidently. Add a hint or a clearer screenshot.",
         );
-      } else if (id.confidence < 0.6) {
+      } else if ((id.confidence ?? 0) < 0.6) {
         setConfirm({ id, coverDataUrl: data.coverDataUrl });
       } else {
         await buildItinerary(id.place, id.region, id, data.coverDataUrl);

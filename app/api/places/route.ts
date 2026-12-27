@@ -1,7 +1,38 @@
 import { NextResponse } from "next/server";
-import { DATASET_PLACES } from "@/lib/places";
+import { DATASET_PLACES, type DatasetPlace } from "@/lib/places";
 
 export const maxDuration = 30;
+
+// Response shape for the Saved places tab. The dataset schema is:
+// name, region, location_tag, reel_count, example_reel_urls,
+// keywords_hashtags, place_type, identifying_clues, confidence.
+// There is no latitude/longitude/rating/category in the data, so those
+// are returned as null rather than invented values.
+export type SavedPlace = {
+  name: string;
+  area: string | null;
+  region: string | null;
+  place_type: string | null;
+  category: string | null;
+  reel_count: number;
+  latitude: number | null;
+  longitude: number | null;
+  rating: number | null;
+};
+
+function toSavedPlace(place: DatasetPlace): SavedPlace {
+  return {
+    name: place.name,
+    area: place.region,
+    region: place.region,
+    place_type: place.place_type,
+    category: place.place_type,
+    reel_count: place.reel_count,
+    latitude: null,
+    longitude: null,
+    rating: null,
+  };
+}
 
 // GET /api/places?q=odisha -> browse/search the saved-reels knowledge base.
 // Fallback when identification is unsure: pick a known place directly.
@@ -12,7 +43,7 @@ export async function GET(req: Request) {
     .slice(0, 120);
   const tokens = q.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
 
-  const scored = DATASET_PLACES.map((p) => {
+  const places: SavedPlace[] = DATASET_PLACES.map((p) => {
     if (!tokens.length) return { p, score: p.reel_count };
     const hay = `${p.name} ${p.region ?? ""} ${p.place_type ?? ""} ${p.location_tag ?? ""} ${p.keywords_hashtags.join(" ")}`.toLowerCase();
     let score = 0;
@@ -26,12 +57,7 @@ export async function GET(req: Request) {
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || b.p.reel_count - a.p.reel_count)
     .slice(0, 60)
-    .map(({ p }) => ({
-      name: p.name,
-      region: p.region,
-      place_type: p.place_type,
-      reel_count: p.reel_count,
-    }));
+    .map(({ p }) => toSavedPlace(p));
 
-  return NextResponse.json({ places: scored, total: DATASET_PLACES.length });
+  return NextResponse.json({ places, total: DATASET_PLACES.length });
 }
