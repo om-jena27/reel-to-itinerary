@@ -1276,10 +1276,11 @@
     "name": "Khandadhar Waterfall",
     "region": "Odisha",
     "location_tag": "Khandadhar Waterfall",
-    "reel_count": 2,
+    "reel_count": 3,
     "example_reel_urls": [
       "https://www.instagram.com/reel/C_0ghBvh-C6/",
-      "https://www.instagram.com/reel/CvTulbLNMsm/"
+      "https://www.instagram.com/reel/CvTulbLNMsm/",
+      "https://www.instagram.com/reel/Dhc2gO9zq0T/"
     ],
     "keywords_hashtags": [
       "#reels",
@@ -1291,10 +1292,12 @@
       "#waterfallphotography",
       "#reelsinstagram",
       "#odishanature",
-      "#bonaigarh"
+      "#bonaigarh",
+      "#khandadharwaterfalls",
+      "#sundargarh"
     ],
     "place_type": "waterfall",
-    "identifying_clues": "waterfall setting; in Odisha; associated in saved reels with: odisha, khandadhar, waterfall, weekend, perfect, gateway",
+    "identifying_clues": "waterfall setting in Sundargarh, Odisha; forest and hills around a tall falls, shown in cinematic nature reels",
     "confidence": "high"
   },
   {
@@ -4599,9 +4602,10 @@
     "name": "Pahalgam Kashmir",
     "region": "Kashmir",
     "location_tag": "Pahalgam Kashmir",
-    "reel_count": 1,
+    "reel_count": 2,
     "example_reel_urls": [
-      "https://www.instagram.com/reel/C0OZL1-rFzU/"
+      "https://www.instagram.com/reel/C0OZL1-rFzU/",
+      "https://www.instagram.com/reel/DhadQ2_JvvT/"
     ],
     "keywords_hashtags": [
       "#reelsindia",
@@ -4613,10 +4617,11 @@
       "#instagram",
       "#indiatravel",
       "#kashmirbeauty",
-      "#indiapictures"
+      "#indiapictures",
+      "#pahalgam"
     ],
     "place_type": "valley",
-    "identifying_clues": "valley setting; in Kashmir",
+    "identifying_clues": "valley and green meadow setting in Pahalgam, Kashmir; grassy hillsides above a village with misty mountains",
     "confidence": "high"
   },
   {
@@ -5765,6 +5770,60 @@
     ],
     "place_type": null,
     "identifying_clues": "associated in saved reels with: memories, some, never, leave, vertical, triptych",
+    "confidence": "high"
+  },
+  {
+    "name": "Gulmarg",
+    "region": "Kashmir",
+    "location_tag": "Kashmir",
+    "reel_count": 1,
+    "example_reel_urls": [
+      "https://www.instagram.com/reel/DhcGjWNoXJF/"
+    ],
+    "keywords_hashtags": [
+      "#gulmarg",
+      "#kashmir",
+      "#skypixel",
+      "#djiair3s"
+    ],
+    "place_type": "village/town",
+    "identifying_clues": "snow-covered hill station in Kashmir known for skiing slopes and the Gulmarg Gondola, with white winter landscapes",
+    "confidence": "high"
+  },
+  {
+    "name": "Andaman Islands",
+    "region": "Andaman and Nicobar Islands",
+    "location_tag": null,
+    "reel_count": 1,
+    "example_reel_urls": [
+      "https://www.instagram.com/reel/Dhb3xtNR8V7/"
+    ],
+    "keywords_hashtags": [
+      "#andaman",
+      "#travel",
+      "#trip",
+      "#explore"
+    ],
+    "place_type": "island",
+    "identifying_clues": "island itinerary covering Port Blair, Ross Island, Cellular Jail, Havelock Island, Radhanagar Beach and North Bay Island by ferry",
+    "confidence": "high"
+  },
+  {
+    "name": "Ajanta Caves",
+    "region": "Maharashtra",
+    "location_tag": null,
+    "reel_count": 1,
+    "example_reel_urls": [
+      "https://www.instagram.com/reel/DhaWFgXxJXy/"
+    ],
+    "keywords_hashtags": [
+      "#ajantacaves",
+      "#maharashtradiaries",
+      "#incredibleindia",
+      "#cinematicreels"
+    ],
+    "place_type": "caves/heritage",
+    "identifying_clues": "historic rock-cut caves in Maharashtra, shown in drone and cinematic heritage reels",
     "confidence": "high"
   }
 ]

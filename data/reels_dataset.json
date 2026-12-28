@@ -18828,5 +18828,151 @@
     ],
     "place_type": null,
     "extraction_confidence": "low"
+  },
+  {
+    "reel_url": "https://www.instagram.com/reel/Dhc2gO9zq0T/",
+    "username": "explorescape19",
+    "location_tag": "Odisha,India",
+    "extracted_place_names": [
+      "Khandadhar Waterfall",
+      "Sundargarh"
+    ],
+    "region": "Odisha",
+    "hashtags": [
+      "#viralreels",
+      "#instagood",
+      "#odisha",
+      "#instagram",
+      "#khandadharwaterfalls"
+    ],
+    "caption_keywords": [
+      "khandadhar",
+      "waterfall",
+      "sundargarh",
+      "odisha",
+      "forest",
+      "hills",
+      "cinematic",
+      "hidden",
+      "nature"
+    ],
+    "place_type": "waterfall",
+    "extraction_confidence": "high"
+  },
+  {
+    "reel_url": "https://www.instagram.com/reel/DhcGjWNoXJF/",
+    "username": "uncutsanket",
+    "location_tag": "Kashmir",
+    "extracted_place_names": [
+      "Gulmarg"
+    ],
+    "region": "Kashmir",
+    "hashtags": [
+      "#start2027withdji",
+      "#djiair3s",
+      "#kashmir",
+      "#skypixel"
+    ],
+    "caption_keywords": [
+      "gulmarg",
+      "kashmir",
+      "snow",
+      "skiing",
+      "gondola",
+      "winter",
+      "mountains",
+      "hill",
+      "station"
+    ],
+    "place_type": "village/town",
+    "extraction_confidence": "high"
+  },
+  {
+    "reel_url": "https://www.instagram.com/reel/Dhb3xtNR8V7/",
+    "username": "by__barsha",
+    "location_tag": null,
+    "extracted_place_names": [
+      "Andaman Islands",
+      "Port Blair",
+      "Ross Island",
+      "Cellular Jail",
+      "Havelock Island",
+      "Radhanagar Beach",
+      "North Bay Island"
+    ],
+    "region": "Andaman and Nicobar Islands",
+    "hashtags": [
+      "#travel",
+      "#andaman",
+      "#explore",
+      "#trip",
+      "#fyp"
+    ],
+    "caption_keywords": [
+      "andaman",
+      "itinerary",
+      "port",
+      "blair",
+      "ross",
+      "island",
+      "cellular",
+      "jail",
+      "havelock",
+      "radhanagar",
+      "beach",
+      "ferry"
+    ],
+    "place_type": "island",
+    "extraction_confidence": "high"
+  },
+  {
+    "reel_url": "https://www.instagram.com/reel/DhadQ2_JvvT/",
+    "username": "thebasit.vision",
+    "location_tag": "Pahalgam Kashmir",
+    "extracted_place_names": [
+      "Pahalgam"
+    ],
+    "region": "Kashmir",
+    "hashtags": [],
+    "caption_keywords": [
+      "pahalgam",
+      "kashmir",
+      "meadow",
+      "green",
+      "hillside",
+      "village",
+      "valley",
+      "misty",
+      "mountains"
+    ],
+    "place_type": "valley",
+    "extraction_confidence": "high"
+  },
+  {
+    "reel_url": "https://www.instagram.com/reel/DhaWFgXxJXy/",
+    "username": "captured_ss_",
+    "location_tag": null,
+    "extracted_place_names": [
+      "Ajanta Caves"
+    ],
+    "region": "Maharashtra",
+    "hashtags": [
+      "#captured_ss_",
+      "#cinematicreels",
+      "#incredibleindia",
+      "#maharashtradiaries",
+      "#ajantacaves"
+    ],
+    "caption_keywords": [
+      "ajanta",
+      "caves",
+      "maharashtra",
+      "stone",
+      "heritage",
+      "drone",
+      "cinematic"
+    ],
+    "place_type": "caves/heritage",
+    "extraction_confidence": "high"
   }
 ]
