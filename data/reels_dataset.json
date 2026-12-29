@@ -18974,5 +18974,64 @@
     ],
     "place_type": "caves/heritage",
     "extraction_confidence": "high"
+  },
+  {
+    "reel_url": "https://www.instagram.com/reel/DhejnLxx7HG/",
+    "username": "khurana_safar",
+    "location_tag": "Dayara Bugyal",
+    "extracted_place_names": [
+      "Dayara Bugyal"
+    ],
+    "region": "Uttarakhand",
+    "hashtags": [
+      "#snowtrek",
+      "#wintertrek",
+      "#uttarkashi",
+      "#uttarakhand",
+      "#dayarabugyal"
+    ],
+    "caption_keywords": [
+      "dayara",
+      "bugyal",
+      "snow",
+      "uttarakhand",
+      "uttarkashi",
+      "alpine",
+      "meadow",
+      "trek",
+      "bandarpoonch",
+      "gangotri"
+    ],
+    "place_type": "valley",
+    "extraction_confidence": "high"
+  },
+  {
+    "reel_url": "https://www.instagram.com/reel/DhdGEGqImI9/",
+    "username": "uncutsanket",
+    "location_tag": "Kashmir",
+    "extracted_place_names": [
+      "Gulmarg"
+    ],
+    "region": "Kashmir",
+    "hashtags": [
+      "#start2027withdji",
+      "#djiair3s",
+      "#kashmir",
+      "#skypixel"
+    ],
+    "caption_keywords": [
+      "gulmarg",
+      "kashmir",
+      "snow",
+      "skiing",
+      "gondola",
+      "winter",
+      "mountains",
+      "hill",
+      "station",
+      "evening"
+    ],
+    "place_type": "village/town",
+    "extraction_confidence": "high"
   }
 ]

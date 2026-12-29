@@ -2581,24 +2581,25 @@
     "name": "Dayara Bugyal",
     "region": "Uttarakhand",
     "location_tag": "Dayara Bugyal",
-    "reel_count": 1,
+    "reel_count": 2,
     "example_reel_urls": [
-      "https://www.instagram.com/reel/C1tSY3NrCJh/"
+      "https://www.instagram.com/reel/C1tSY3NrCJh/",
+      "https://www.instagram.com/reel/DhejnLxx7HG/"
     ],
     "keywords_hashtags": [
-      "#instagramreels",
-      "#travel",
-      "#instagram",
+      "#dayarabugyal",
+      "#uttarakhand",
+      "#uttarkashi",
+      "#snowtrek",
+      "#wintertrek",
       "#uttarakhandtourism",
       "#mountains",
+      "#travel",
       "#himalayanmagic",
-      "#himalyas",
-      "#travelphotography",
-      "#trending",
-      "#uttarakhand"
+      "#travelphotography"
     ],
     "place_type": "valley",
-    "identifying_clues": "valley setting; in Uttarakhand; associated in saved reels with: breathtaking, static, shot, himalayan, dayara, bugyal",
+    "identifying_clues": "high alpine meadow in Uttarkashi, Uttarakhand, snow-covered in winter with Bandarpoonch and Gangotri range views; a beginner-friendly snow trek",
     "confidence": "high"
   },
   {
@@ -5776,9 +5777,10 @@
     "name": "Gulmarg",
     "region": "Kashmir",
     "location_tag": "Kashmir",
-    "reel_count": 1,
+    "reel_count": 2,
     "example_reel_urls": [
-      "https://www.instagram.com/reel/DhcGjWNoXJF/"
+      "https://www.instagram.com/reel/DhcGjWNoXJF/",
+      "https://www.instagram.com/reel/DhdGEGqImI9/"
     ],
     "keywords_hashtags": [
       "#gulmarg",
