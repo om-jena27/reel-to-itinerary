@@ -22,8 +22,10 @@ import {
   Search,
   Bookmark,
   Wallet,
+  Map as MapIcon,
 } from "lucide-react";
 import ItineraryView, { type Trip } from "@/components/ItineraryView";
+import PlacesMap, { type MapPlace } from "@/components/PlacesMap";
 
 type Identification = {
   place: string;
@@ -54,7 +56,10 @@ const QUICK_REGIONS = [
 const QUICK_CITIES = ["Cuttack", "Bhubaneswar", "Kolkata", "Mumbai", "Delhi"];
 
 export default function Home() {
-  const [tab, setTab] = useState<"make" | "trips" | "saved">("make");
+  const [tab, setTab] = useState<"make" | "trips" | "saved" | "map">("make");
+  const [mapPlaces, setMapPlaces] = useState<MapPlace[]>([]);
+  const [mapTotal, setMapTotal] = useState(0);
+  const [mapLoading, setMapLoading] = useState(false);
   const [savedQuery, setSavedQuery] = useState("");
   const [savedPlaces, setSavedPlaces] = useState<{name:string;region:string|null;place_type:string|null;reel_count:number}[]>([]);
   const [savedLoading, setSavedLoading] = useState(false);
@@ -118,6 +123,46 @@ export default function Home() {
     }, 250);
     return () => clearTimeout(t);
   }, [tab, savedQuery]);
+
+  useEffect(() => {
+    if (tab !== "map" || mapPlaces.length > 0) return;
+    setMapLoading(true);
+    fetch("/api/places?all=1")
+      .then((r) => r.json())
+      .then((d) => {
+        setMapPlaces(d.places ?? []);
+        setMapTotal(d.total ?? (d.places ?? []).length);
+      })
+      .catch(() => setMapPlaces([]))
+      .finally(() => setMapLoading(false));
+  }, [tab, mapPlaces.length]);
+
+  const makeTripFromPlace = async (pl: {
+    name: string;
+    region: string | null;
+  }) => {
+    setBusy(true);
+    setError("");
+    try {
+      await buildItinerary(
+        pl.name,
+        pl.region ?? "",
+        {
+          place: pl.name,
+          region: pl.region ?? "",
+          country: "India",
+          confidence: null,
+          clues: ["Picked from saved places"],
+          alternatives: [],
+        },
+        null,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const saveTrip = (trip: Trip) => {
     const next = [trip, ...trips];
@@ -892,6 +937,33 @@ export default function Home() {
         </div>
       )}
 
+      {/* MAP TAB */}
+      {tab === "map" && (
+        <div className="animate-fade-up space-y-5">
+          <div className="glass-panel rounded-[2rem] p-6">
+            <h1 className="font-display text-3xl text-white sm:text-4xl">
+              Your saved places map
+            </h1>
+            <p className="mt-1.5 text-sm text-mist/85">
+              Every place from your saved trip reels, pinned. Filter by region
+              or type, tap a pin, and make an itinerary from there.
+            </p>
+          </div>
+          <PlacesMap
+            places={mapPlaces}
+            total={mapTotal || mapPlaces.length}
+            loading={mapLoading}
+            busy={busy}
+            onMakeTrip={makeTripFromPlace}
+          />
+          {error && tab === "map" && (
+            <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-coral/35 bg-coral/15 px-4 py-3 text-sm text-rose-100">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-coral" /><span>{error}</span>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* MY TRIPS TAB */}
       {tab === "trips" && (
         <div className="animate-fade-up space-y-5">
@@ -1001,10 +1073,11 @@ export default function Home() {
         aria-label="Main"
         className="no-print fixed inset-x-0 bottom-4 z-40 px-4 pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="glass-nav mx-auto grid max-w-md grid-cols-3 gap-1 rounded-full p-1.5">
+        <div className="glass-nav mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full p-1.5">
           {(
             [
               ["make", "Make", Sparkles],
+              ["map", "Map", MapIcon],
               ["saved", "Saved", Bookmark],
               ["trips", "My trips", Compass],
             ] as const

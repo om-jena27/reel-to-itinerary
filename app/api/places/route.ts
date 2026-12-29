@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { DATASET_PLACES, type DatasetPlace } from "@/lib/places";
+import coordsJson from "@/data/places-coords.json";
 
 export const maxDuration = 30;
 
-// Response shape for the Saved places tab. The dataset schema is:
+// Response shape for the Saved places tab and Map tab. The dataset schema is:
 // name, region, location_tag, reel_count, example_reel_urls,
 // keywords_hashtags, place_type, identifying_clues, confidence.
-// There is no latitude/longitude/rating/category in the data, so those
-// are returned as null rather than invented values.
+// Coordinates live separately in data/places-coords.json (geocoded with
+// Open-Meteo, region-checked; approx=true means pin is at the region's main
+// city). Places without a verified coordinate return null lat/lng and are
+// listed as "not on the map" rather than given an invented pin.
 export type SavedPlace = {
   name: string;
   area: string | null;
@@ -18,9 +21,16 @@ export type SavedPlace = {
   latitude: number | null;
   longitude: number | null;
   rating: number | null;
+  resolved_name: string | null;
+  approx: boolean;
+  example_reel_url: string | null;
 };
 
+type Coord = { lat: number; lng: number; resolved: string; approx?: boolean };
+const COORDS = coordsJson as Record<string, Coord>;
+
 function toSavedPlace(place: DatasetPlace): SavedPlace {
+  const coord = COORDS[place.name];
   return {
     name: place.name,
     area: place.region,
@@ -28,16 +38,21 @@ function toSavedPlace(place: DatasetPlace): SavedPlace {
     place_type: place.place_type,
     category: place.place_type,
     reel_count: place.reel_count,
-    latitude: null,
-    longitude: null,
+    latitude: coord?.lat ?? null,
+    longitude: coord?.lng ?? null,
     rating: null,
+    resolved_name: coord?.resolved ?? null,
+    approx: coord?.approx ?? false,
+    example_reel_url: place.example_reel_urls[0] ?? null,
   };
 }
 
 // GET /api/places?q=odisha -> browse/search the saved-reels knowledge base.
 // Fallback when identification is unsure: pick a known place directly.
 export async function GET(req: Request) {
-  const q = (new URL(req.url).searchParams.get("q") ?? "")
+  const params = new URL(req.url).searchParams;
+  const all = params.get("all") === "1";
+  const q = (params.get("q") ?? "")
     .trim()
     .toLowerCase()
     .slice(0, 120);
@@ -69,7 +84,7 @@ export async function GET(req: Request) {
   })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || b.p.reel_count - a.p.reel_count)
-    .slice(0, 60)
+    .slice(0, all ? DATASET_PLACES.length : 60)
     .map(({ p }) => toSavedPlace(p));
 
   return NextResponse.json({ places, total: DATASET_PLACES.length });

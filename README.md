@@ -40,7 +40,8 @@ for how-to-reach/season facts; without it, plans are still generated.
 ## Project structure
 
 ```
-app/page.tsx                  UI: Make / My trips / Saved tabs
+app/page.tsx                  UI: Make / Map / Saved / My trips tabs
+components/PlacesMap.tsx      Leaflet map of saved places (client-side)
 app/api/identify/route.ts     link/photo -> identified place (vision)
 app/api/itinerary/route.ts    place -> grounded day-wise itinerary
 components/ItineraryView.tsx  itinerary rendering
@@ -91,6 +92,19 @@ the retrieval baseline on the same eval set.
   gracefully and never block the itinerary.
 - Share: copyable share link (trip encoded in the URL, no database),
   WhatsApp share, and Print / PDF view.
+
+## Phase 2: Map
+
+- Map tab: Leaflet + OpenStreetMap tiles (free, no key), pins for saved
+  places from `data/places.json`, sized by saved-reel count and coloured by
+  place type. Filter by region/type, search, tap a pin for details, a saved
+  reel link, and Make itinerary.
+- Coordinates are in `data/places-coords.json`, geocoded once with the free
+  Open-Meteo geocoding API and region-checked. Region-level places (Ladakh,
+  Kerala…) pin at their main city and are labelled approximate. Places with
+  no reliable coordinate are listed under the map as "not on the map yet"
+  instead of getting an invented pin — new daily saves land there until
+  coordinates are added for them.
 
 ## Roadmap ideas
 
