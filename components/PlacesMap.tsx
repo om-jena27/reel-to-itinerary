@@ -38,6 +38,20 @@ const TYPE_COLORS: Record<string, string> = {
   island: "#34d399",
 };
 
+// Tight India framing. Fractional zoom (zoomSnap 0.1 on the map) matters:
+// with integer zoom, fitBounds on a phone-width container snaps down to
+// zoom 4 and Iran-to-Bali is visible; at ~4.6 India fills the width.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function fitIndia(map: any) {
+  map.fitBounds(
+    [
+      [7, 68.5],
+      [36.5, 97],
+    ],
+    { padding: [6, 6], maxZoom: 6 },
+  );
+}
+
 function escapeHtml(s: string) {
   return s
     .replace(/&/g, "&amp;")
@@ -97,15 +111,9 @@ export default function PlacesMap({ places, total, loading, busy, onMakeTrip }: 
       try {
         const L = (await import("leaflet")).default;
         if (cancelled || !mapRef.current || leafletRef.current) return;
-        const map = L.map(mapRef.current, { scrollWheelZoom: true });
+        const map = L.map(mapRef.current, { scrollWheelZoom: true, zoomSnap: 0.1 });
         // Open zoomed to India, not the world (pins include a few abroad).
-        map.fitBounds(
-          [
-            [6.5, 68],
-            [37, 97.5],
-          ],
-          { paddingTopLeft: [16, 16], paddingBottomRight: [16, 96] },
-        );
+        fitIndia(map);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 18,
           attribution:
@@ -117,13 +125,7 @@ export default function PlacesMap({ places, total, loading, busy, onMakeTrip }: 
         setTimeout(() => {
           map.invalidateSize();
           if (filteredRef.current) return;
-          map.fitBounds(
-            [
-              [6.5, 68],
-              [37, 97.5],
-            ],
-            { paddingTopLeft: [16, 16], paddingBottomRight: [16, 96] },
-          );
+          fitIndia(map);
         }, 250);
       } catch {
         if (!cancelled) setMapError("Map could not load — places are listed below.");
@@ -169,13 +171,7 @@ export default function PlacesMap({ places, total, loading, busy, onMakeTrip }: 
     if (!isFiltered) {
       // Default view: India. Fitting all pins would zoom out to the world
       // because a few saved places are abroad (e.g. New Zealand).
-      map.fitBounds(
-        [
-          [6.5, 68],
-          [37, 97.5],
-        ],
-        { paddingTopLeft: [16, 16], paddingBottomRight: [16, 96] },
-      );
+      fitIndia(map);
     } else if (bounds.length === 1) map.setView(bounds[0], 9);
     else if (bounds.length > 1)
       map.fitBounds(bounds, {
