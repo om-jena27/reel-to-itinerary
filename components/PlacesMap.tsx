@@ -52,6 +52,7 @@ export default function PlacesMap({ places, total, loading, busy, onMakeTrip }: 
   const leafletRef = useRef<any>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const layerRef = useRef<any>(null);
+  const filteredRef = useRef(false);
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("");
   const [type, setType] = useState("");
@@ -96,9 +97,14 @@ export default function PlacesMap({ places, total, loading, busy, onMakeTrip }: 
       try {
         const L = (await import("leaflet")).default;
         if (cancelled || !mapRef.current || leafletRef.current) return;
-        const map = L.map(mapRef.current, { scrollWheelZoom: true }).setView(
-          [22.5, 79],
-          5,
+        const map = L.map(mapRef.current, { scrollWheelZoom: true });
+        // Open zoomed to India, not the world (pins include a few abroad).
+        map.fitBounds(
+          [
+            [6.5, 68],
+            [37, 97.5],
+          ],
+          { paddingTopLeft: [16, 16], paddingBottomRight: [16, 96] },
         );
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 18,
@@ -108,7 +114,17 @@ export default function PlacesMap({ places, total, loading, busy, onMakeTrip }: 
         layerRef.current = L.layerGroup().addTo(map);
         leafletRef.current = { L, map };
         // Container may have been hidden/animating when created.
-        setTimeout(() => map.invalidateSize(), 250);
+        setTimeout(() => {
+          map.invalidateSize();
+          if (filteredRef.current) return;
+          map.fitBounds(
+            [
+              [6.5, 68],
+              [37, 97.5],
+            ],
+            { paddingTopLeft: [16, 16], paddingBottomRight: [16, 96] },
+          );
+        }, 250);
       } catch {
         if (!cancelled) setMapError("Map could not load — places are listed below.");
       }
@@ -147,9 +163,28 @@ export default function PlacesMap({ places, total, loading, busy, onMakeTrip }: 
       marker.on("click", () => setSelected(p));
       marker.addTo(layerRef.current);
     }
-    if (bounds.length === 1) map.setView(bounds[0], 9);
+    map.invalidateSize();
+    const isFiltered = Boolean(region || type || query.trim());
+    filteredRef.current = isFiltered;
+    if (!isFiltered) {
+      // Default view: India. Fitting all pins would zoom out to the world
+      // because a few saved places are abroad (e.g. New Zealand).
+      map.fitBounds(
+        [
+          [6.5, 68],
+          [37, 97.5],
+        ],
+        { paddingTopLeft: [16, 16], paddingBottomRight: [16, 96] },
+      );
+    } else if (bounds.length === 1) map.setView(bounds[0], 9);
     else if (bounds.length > 1)
-      map.fitBounds(bounds, { padding: [28, 28], maxZoom: 9 });
+      map.fitBounds(bounds, {
+        paddingTopLeft: [28, 28],
+        paddingBottomRight: [28, 110],
+        maxZoom: 9,
+      });
+    // Tiles can leave a grey band if container size settled after zoom.
+    setTimeout(() => map.invalidateSize(), 200);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [places, query, region, type]);
 
@@ -221,7 +256,7 @@ export default function PlacesMap({ places, total, loading, busy, onMakeTrip }: 
       )}
 
       {selected && (
-        <div className="glass-card rounded-3xl p-4">
+        <div className="glass-card scroll-mb-28 rounded-3xl p-4 pb-6">
           <div className="flex items-start gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-400/20 text-sky-300">
               <MapPin className="h-5 w-5" />
