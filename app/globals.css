@@ -208,4 +208,11 @@ body {
   .glass-budget-card * {
     color: #0f172a !important;
   }
+  .glass-panel,
+  .glass-card {
+    break-inside: avoid;
+  }
+  main {
+    padding-bottom: 0 !important;
+  }
 }

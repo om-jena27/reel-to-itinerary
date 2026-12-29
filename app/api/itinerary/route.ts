@@ -70,6 +70,12 @@ export async function POST(req: Request) {
       ? Math.min(7, Math.max(1, Math.round(rawDays)))
       : 2;
 
+    const rawBudget = Number(body.budgetInr);
+    const budgetInr =
+      Number.isFinite(rawBudget) && rawBudget > 0
+        ? Math.min(500000, Math.max(500, Math.round(rawBudget)))
+        : null;
+
     if (!place) {
       return NextResponse.json({ error: "place is required" }, { status: 400 });
     }
@@ -86,6 +92,7 @@ export async function POST(req: Request) {
         country,
         days,
         startCity,
+        budgetInr,
         placeProfile: profileSummary,
         matchedReels: nearbyCandidates,
         sourceText,

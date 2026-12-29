@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   MapPin,
   Sparkles,
@@ -17,6 +17,9 @@ import {
   Clock,
   ArrowRight,
   Link2,
+  Share2,
+  MessageCircle,
+  CloudSun,
 } from "lucide-react";
 
 export type Itinerary = {
@@ -25,7 +28,13 @@ export type Itinerary = {
   howToReach: string[];
   days: { title: string; stops: { time: string; what: string; why: string }[] }[];
   nearby: { name: string; note: string }[];
-  budget: { low: number; high: number; currency: string; notes: string };
+  budget: {
+    low: number;
+    high: number;
+    currency: string;
+    notes: string;
+    breakdown?: { stay: number; food: number; transport: number; activities: number };
+  };
   tips: string[];
   mapsQuery: string;
 };
@@ -41,6 +50,7 @@ export type Trip = {
   sourceUrl: string | null;
   days: number;
   startCity: string;
+  budgetInr?: number | null;
   createdAt: string;
   itinerary: Itinerary;
   sources: { title: string; url: string }[];
@@ -54,6 +64,43 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
   const p = trip.itinerary;
   const [copied, setCopied] = useState(false);
   const [coverOk, setCoverOk] = useState(Boolean(trip.coverDataUrl));
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [weather, setWeather] = useState<{
+    placeName?: string;
+    current?: { temp: number; label: string; wind: number };
+    days?: { date: string; label: string; min: number; max: number; rain: number }[];
+    error?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/weather?place=${encodeURIComponent(trip.place)}&region=${encodeURIComponent(trip.region)}`)
+      .then((r) => r.json())
+      .then((d) => { if (alive) setWeather(d); })
+      .catch(() => { if (alive) setWeather({ error: "Weather unavailable right now." }); });
+    return () => { alive = false; };
+  }, [trip.place, trip.region]);
+
+  const shareLink = () => {
+    const slim = { ...trip, coverDataUrl: null };
+    const bytes = new TextEncoder().encode(JSON.stringify(slim));
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    const encoded = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const origin = typeof window !== "undefined" ? window.location.origin + window.location.pathname : "";
+    return `${origin}?trip=${encoded}`;
+  };
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareLink());
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2200);
+    } catch { /* ignore clipboard failures */ }
+  };
+  const whatsappHref = () =>
+    `https://wa.me/?text=${encodeURIComponent(
+      `${trip.place} — ${trip.days} day trip from ${trip.startCity}. See my itinerary: ${shareLink()}`,
+    )}`;
 
   const handleCopy = async () => {
     const lines = [
@@ -208,6 +255,25 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
               <Printer className="h-3.5 w-3.5" />
               Print / PDF
             </button>
+            <button
+              onClick={handleCopyLink}
+              className="glass-pill inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-mist/90"
+            >
+              {linkCopied ? (
+                <><Check className="h-3.5 w-3.5 text-emeraldGlass" /> Link copied!</>
+              ) : (
+                <><Share2 className="h-3.5 w-3.5" /> Copy share link</>
+              )}
+            </button>
+            <a
+              href={whatsappHref()}
+              target="_blank"
+              rel="noreferrer"
+              className="glass-pill inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-mist/90"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              WhatsApp
+            </a>
             {trip.sourceUrl && (
               <a
                 href={trip.sourceUrl}
@@ -237,6 +303,39 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
           <p className="mt-1.5 text-xs leading-relaxed text-mist/80">
             {p.budget.notes}
           </p>
+          {(() => {
+            const mid = (p.budget.low + p.budget.high) / 2;
+            const b = p.budget.breakdown ?? {
+              stay: mid * 0.35, food: mid * 0.25,
+              transport: mid * 0.25, activities: mid * 0.15,
+            };
+            const rows: [string, number][] = [
+              ["Stay", b.stay], ["Food", b.food],
+              ["Transport", b.transport], ["Activities", b.activities],
+            ];
+            const total = rows.reduce((s, [, v]) => s + v, 0);
+            return (
+              <div className="mt-3 space-y-1.5 border-t border-white/15 pt-3 text-xs">
+                {rows.map(([label, v]) => (
+                  <div key={label} className="flex items-center justify-between text-mist/85">
+                    <span>{label}</span>
+                    <span className="font-semibold text-white">{money(v, p.budget.currency)}</span>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between border-t border-white/15 pt-1.5 font-bold text-white">
+                  <span>Breakup total (estimate)</span>
+                  <span>{money(total, p.budget.currency)}</span>
+                </div>
+                {trip.budgetInr ? (
+                  <p className={total <= trip.budgetInr ? "font-semibold text-emerald-300" : "font-semibold text-amber-300"}>
+                    {total <= trip.budgetInr
+                      ? `Under your ${money(trip.budgetInr, "INR")} budget`
+                      : `Over your ${money(trip.budgetInr, "INR")} budget by about ${money(total - trip.budgetInr, "INR")} — try fewer days or budget stay/food`}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })()}
         </div>
 
         <div className="glass-card rounded-3xl p-5">
@@ -252,6 +351,42 @@ export default function ItineraryView({ trip }: { trip: Trip }) {
           </p>
         </div>
       </div>
+
+      {/* Weather + best season */}
+      <section className="glass-panel rounded-3xl p-5 sm:p-6">
+        <h3 className="font-display flex items-center gap-2.5 text-2xl text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyanGlass/15 text-cyanGlass">
+            <CloudSun className="h-4 w-4" />
+          </span>
+          Weather now
+        </h3>
+        {weather?.current ? (
+          <>
+            <p className="mt-3 text-sm text-mist/85">
+              {weather.placeName ? `${weather.placeName}: ` : ""}
+              <span className="font-bold text-white">{weather.current.temp}°C</span>, {weather.current.label.toLowerCase()}, wind {weather.current.wind} km/h.
+            </p>
+            {weather.days && weather.days.length > 0 && (
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {weather.days.map((d) => (
+                  <div key={d.date} className="glass-card rounded-2xl p-3 text-xs">
+                    <p className="font-bold text-white">{d.date.slice(5)}</p>
+                    <p className="mt-1 text-mist/85">{d.label}</p>
+                    <p className="mt-1 text-mist/85">{d.min}–{d.max}°C · rain {d.rain}%</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="mt-3 text-sm text-mist/85">
+            {weather?.error ?? "Loading weather…"}
+          </p>
+        )}
+        <p className="mt-3 text-xs text-mist/80">
+          Best season (estimate, verify before booking): {p.bestTime}
+        </p>
+      </section>
 
       {/* How to Reach */}
       {p.howToReach.length > 0 && (

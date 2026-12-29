@@ -21,6 +21,7 @@ import {
   ArrowRight,
   Search,
   Bookmark,
+  Wallet,
 } from "lucide-react";
 import ItineraryView, { type Trip } from "@/components/ItineraryView";
 
@@ -61,6 +62,8 @@ export default function Home() {
   const [hint, setHint] = useState("");
   const [days, setDays] = useState(2);
   const [startCity, setStartCity] = useState("Cuttack");
+  const [budget, setBudget] = useState<number | null>(null);
+  const [customBudget, setCustomBudget] = useState("");
   const [photo, setPhoto] = useState<{
     b64: string;
     mime: string;
@@ -85,6 +88,21 @@ export default function Home() {
       setTrips(JSON.parse(localStorage.getItem("trips") ?? "[]"));
     } catch {
       /* ignore */
+    }
+    try {
+      const shared = new URLSearchParams(window.location.search).get("trip");
+      if (shared) {
+        const b64 = shared.replace(/-/g, "+").replace(/_/g, "/");
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        const trip = JSON.parse(new TextDecoder().decode(bytes));
+        if (trip && trip.place && trip.itinerary) {
+          setSelected(trip);
+          setTab("trips");
+        }
+      }
+    } catch {
+      /* ignore bad share links */
     }
   }, []);
 
@@ -216,6 +234,7 @@ export default function Home() {
           country: id.country,
           days,
           startCity,
+          budgetInr: budget,
         }),
       });
       const data = await res.json();
@@ -232,6 +251,7 @@ export default function Home() {
         sourceUrl: url || null,
         days,
         startCity,
+        budgetInr: budget,
         createdAt: new Date().toISOString(),
         itinerary: data.itinerary,
         sources: data.sources ?? [],
@@ -600,6 +620,56 @@ export default function Home() {
                   ))}
                 </div>
               </div>
+            </div>
+
+            {/* Budget planner */}
+            <div className="glass-card mt-5 rounded-2xl p-3.5">
+              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mist/85">
+                <Wallet className="h-3.5 w-3.5 text-marigold" />
+                Total budget (optional, per person)
+              </span>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {[2000, 5000, 10000, 20000].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => { setBudget(budget === amt ? null : amt); setCustomBudget(""); }}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                      budget === amt
+                        ? "glass-pill-active"
+                        : "glass-pill text-mist/80 hover:text-white"
+                    }`}
+                  >
+                    ₹{amt.toLocaleString("en-IN")}
+                  </button>
+                ))}
+                <input
+                  value={customBudget}
+                  onChange={(e) => {
+                    setCustomBudget(e.target.value);
+                    const n = Number(e.target.value);
+                    setBudget(Number.isFinite(n) && n > 0 ? n : null);
+                  }}
+                  placeholder="Custom ₹"
+                  inputMode="numeric"
+                  aria-label="Custom total budget in rupees"
+                  className="glass-input w-28 rounded-full px-3 py-1.5 text-xs font-semibold"
+                />
+                {budget ? (
+                  <button
+                    type="button"
+                    onClick={() => { setBudget(null); setCustomBudget(""); }}
+                    className="rounded-full px-2 py-1.5 text-xs font-semibold text-mist/85 hover:text-white"
+                  >
+                    Clear
+                  </button>
+                ) : null}
+              </div>
+              <p className="mt-2 text-[11px] text-mist/85">
+                {budget
+                  ? `Plan will fit stay, food and transport inside ₹${budget.toLocaleString("en-IN")} as closely as honestly possible.`
+                  : "No cap set — student-friendly plan with estimated budget."}
+              </p>
             </div>
 
             {/* Error Alert */}

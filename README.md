@@ -81,6 +81,17 @@ Later, if you want real training: label cover frames by region, fine-tune a
 small image classifier (MobileNet/ResNet via PyTorch), and compare against
 the retrieval baseline on the same eval set.
 
+## Phase 1 features
+
+- Budget planner: preset (₹2k/5k/10k/20k) or custom total budget; itinerary
+  adjusts stay/food/transport level and shows a cost breakup with an
+  under/over-budget indicator.
+- Weather + best season: live weather and 4-day forecast from the free
+  Open-Meteo API (no key) via `app/api/weather/route.ts`; failures degrade
+  gracefully and never block the itinerary.
+- Share: copyable share link (trip encoded in the URL, no database),
+  WhatsApp share, and Print / PDF view.
+
 ## Roadmap ideas
 
 - Neon/Supabase Postgres (`DATABASE_URL`) + auth for per-user saved trips

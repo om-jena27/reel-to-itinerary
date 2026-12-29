@@ -27,6 +27,7 @@ export function itineraryPrompt(args: {
   country: string;
   days: number;
   startCity: string;
+  budgetInr?: number | null;
   placeProfile?: string;
   matchedReels?: string;
   sourceText: string;
@@ -34,6 +35,9 @@ export function itineraryPrompt(args: {
   return [
     `Build a geographically REALISTIC ${args.days}-day travel itinerary for ${args.place}${args.region ? `, ${args.region}` : ""}${args.country ? `, ${args.country}` : ""}.`,
     `The traveller starts from ${args.startCity} on a student-friendly budget.`,
+    args.budgetInr
+      ? `TOTAL BUDGET CAP: The traveller set a total budget of INR ${args.budgetInr} for one person for the whole ${args.days}-day trip. Adjust stay (hostel/homestay vs hotel), food (local eateries vs cafes), transport (bus/train/shared vs cab) and paid activities to fit this cap as closely as honestly possible. If the cap is unrealistic for this destination, say so in budget.notes and give the closest honest plan. budget.low/high must reflect the plan you actually describe.`
+      : "No total budget cap was set; keep it student-friendly.",
     args.placeProfile
       ? `Background knowledge base profile for this destination: ${args.placeProfile}`
       : "",
@@ -47,7 +51,7 @@ export function itineraryPrompt(args: {
     "NEARBY RULES: Do NOT list the main destination itself inside `nearby`, and only list spots genuinely close enough for a short excursion or side trip.",
     "PERMITS & BUDGET RULES: Be accurate about permits (e.g. distinguish Indian vs foreign nationals if relevant). Budget should be a realistic student-friendly total range in INR for one person (budget train/bus/shared transport, hostels/homestays, local food). Note uncertainty.",
     `Days: exactly ${args.days}, each 3-5 stops with rough time of day, what to do, why it's worth it.`,
-    'Reply with JSON only: {"summary": string, "bestTime": string, "howToReach": string[], "days": [{"title": string, "stops": [{"time": string, "what": string, "why": string}]}], "nearby": [{"name": string, "note": string}], "budget": {"low": number, "high": number, "currency": "INR", "notes": string}, "tips": string[], "mapsQuery": string (precise Google Maps search string)}.',
+    'Reply with JSON only: {"summary": string, "bestTime": string, "howToReach": string[], "days": [{"title": string, "stops": [{"time": string, "what": string, "why": string}]}], "nearby": [{"name": string, "note": string}], "budget": {"low": number, "high": number, "currency": "INR", "notes": string, "breakdown": {"stay": number, "food": number, "transport": number, "activities": number}} (breakdown = estimated INR per person for the whole trip; stay+food+transport+activities should be close to the midpoint of low/high), "tips": string[], "mapsQuery": string (precise Google Maps search string)}.',
   ]
     .filter(Boolean)
     .join("\n\n");
