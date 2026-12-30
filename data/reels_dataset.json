@@ -19033,5 +19033,36 @@
     ],
     "place_type": "village/town",
     "extraction_confidence": "high"
+  },
+  {
+    "reel_url": "https://www.instagram.com/reel/Dhe1Gh_iaTk/",
+    "username": "shr.archive_02",
+    "location_tag": "Darjeeling, Queen of Hills",
+    "extracted_place_names": [
+      "Darjeeling"
+    ],
+    "region": "West Bengal",
+    "hashtags": [
+      "#darjeeling",
+      "#darjeelingdiaries",
+      "#queenofhills",
+      "#westbengaltourism",
+      "#travelreels"
+    ],
+    "caption_keywords": [
+      "darjeeling",
+      "queen",
+      "hills",
+      "tea",
+      "gardens",
+      "himalayan",
+      "mountain",
+      "west",
+      "bengal",
+      "hill",
+      "station"
+    ],
+    "place_type": "viewpoint/peak",
+    "extraction_confidence": "high"
   }
 ]
