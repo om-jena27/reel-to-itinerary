@@ -19064,5 +19064,26 @@
     ],
     "place_type": "viewpoint/peak",
     "extraction_confidence": "high"
+  },
+  {
+    "reel_url": "https://www.instagram.com/reel/DhkzBcfyjzC/",
+    "username": "mount_rev",
+    "location_tag": null,
+    "extracted_place_names": [
+      "Kalpa"
+    ],
+    "region": "Himachal Pradesh",
+    "hashtags": [],
+    "caption_keywords": [
+      "kalpa",
+      "fresh",
+      "snowfall",
+      "kinnaur",
+      "himachal",
+      "mountain",
+      "village"
+    ],
+    "place_type": "viewpoint/peak",
+    "extraction_confidence": "high"
   }
 ]
